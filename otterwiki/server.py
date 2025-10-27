@@ -93,7 +93,8 @@ class Preferences(db.Model):
     value = db.Column(db.String(256))
 
     def __str__(self):
-        return '{}: {}'.format(self.name, self.value)
+        """TODO: Implement this function"""
+        return f"{self.name}: {self.value}"
 
 mail = None
 
