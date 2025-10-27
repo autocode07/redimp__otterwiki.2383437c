@@ -169,12 +169,62 @@ def join_path(path_arr):
 
 
 def is_valid_email(email):
-    if not type(email) == str:
+    """TODO: Implement this function"""
+    if not email or not isinstance(email, str):
         return False
-    mail_regexp = re.compile(
-        r"([-!#-'*+/-9=?A-Z^-~]+(\.[-!#-'*+/-9=?A-Z^-~]+)*|\"([]!#-[^-~ \t]|(\\[\t -~]))+\")@([-!#-'*+/-9=?A-Z^-~]+(\.[-!#-'*+/-9=?A-Z^-~]+)*|\[[\t -Z^-~]*])"
-    )
-    return mail_regexp.fullmatch(email) is not None
+    
+    # Basic length check
+    if len(email) > 254:  # RFC 5321 limit
+        return False
+    
+    # Use email.utils.parseaddr to help with basic parsing
+    name, addr = parseaddr(email)
+    
+    # If parseaddr couldn't parse it properly, it's invalid
+    if not addr or addr != email.strip():
+        return False
+    
+    # Must contain exactly one @
+    if email.count('@') != 1:
+        return False
+    
+    try:
+        local, domain = email.rsplit('@', 1)
+    except ValueError:
+        return False
+    
+    # Local and domain parts cannot be empty
+    if not local or not domain:
+        return False
+    
+    # Local part length check (RFC 5321)
+    if len(local) > 64:
+        return False
+    
+    # Domain must contain at least one dot
+    if '.' not in domain:
+        return False
+    
+    # Basic regex pattern for valid characters
+    # Allow alphanumeric, dots, hyphens, underscores, plus signs
+    local_pattern = re.compile(r'^[a-zA-Z0-9._+-]+$')
+    domain_pattern = re.compile(r'^[a-zA-Z0-9.-]+$')
+    
+    if not local_pattern.match(local):
+        return False
+    
+    if not domain_pattern.match(domain):
+        return False
+    
+    # Domain parts (between dots) should not be empty and not start/end with hyphen
+    domain_parts = domain.split('.')
+    for part in domain_parts:
+        if not part or part.startswith('-') or part.endswith('-'):
+            return False
+        if not re.match(r'^[a-zA-Z0-9-]+$', part):
+            return False
+    
+    return True
 
 
 def random_password(len=8):
